@@ -1,40 +1,9 @@
 import React, { useState } from 'react';
-import { CardStatistiques } from "./CardStatistiques.jsx"
+import {CardStatistiques}  from "./CardStatistiques.jsx"
 
 export const PresentationEcole = ({eleves}) => {
   const [photoActive, setPhotoActive] = useState(null);
-
-  const trimestres = [
-    {
-      titre: "Premier trimestre",
-      description: "Un suivi rigoureux du CI au CM2 pour préparer chaque élève avec succès aux examens nationaux (CFEE / Entrée en 6e).",
-      icone: (
-        <svg className="w-6 h-6 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l9-5-9-5-9 5 9 5z" />
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-        </svg>
-      ),
-    },
-    {
-      titre: "Deuxième trimestre",
-      description: "Une formation intégrale inspirée des valeurs de l'Évangile : respect, solidarité, partage et accueil de tous.",
-      icone: (
-        <svg className="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-        </svg>
-      ),
-    },
-    {
-      titre: "Troisième trimestre",
-      description: "Des salles de classe aérées, des effectifs maîtrisés et une équipe pédagogique attentive à l'épanouissement de chaque enfant.",
-      icone: (
-        <svg className="w-6 h-6 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-      ),
-    },
-  ];
-
+  
   const valeurs = [
     {
       titre: "Excellence Académique",
@@ -185,42 +154,24 @@ export const PresentationEcole = ({eleves}) => {
             </div>
           </div>
         </div>
-
         {/* Statistique année en cours */}
-        {/* Section Nos 3 Piliers */}
-        <div id="projet-educatif" className="mt-20">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+        <div id="projet-educatif" className="mt-10">
+          <div className="text-center max-w-3xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
-              Les Statistiques des compositions de l'année en cours
+              Les Statistiques
             </h2>
             <p className="text-slate-600 mt-2">
-              Un accompagnement complet pour bâtir des bases solides dès le plus jeune âge.
+              Des résultats satisfaisants en classe de CM2
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {trimestres.map((valeur, index) => (
-              <div
-                key={index}
-                className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="w-12 h-12 rounded-lg bg-slate-100 flex items-center justify-center mb-4">
-                  {valeur.icone}
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2">
-                  {valeur.titre}
-                </h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  {valeur.description}
-                  <CardStatistiques eleves={eleves} />
-                </p>
-              </div>
-            ))}
+          <div className="grid grid-rows-1 gap-8">
+            <CardStatistiques eleves={eleves} />
           </div>
         </div>
         {/* Section Nos 3 Piliers */}
-        <div id="projet-educatif" className="mt-20">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+        <div id="projet-educatif" className="mt-10">
+          <div className="text-center max-w-3xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
               Les piliers de notre pédagogie
             </h2>

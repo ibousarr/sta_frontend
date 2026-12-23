@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || "http://10.175.5.194:8085";
+const API_URL = import.meta.env.VITE_API_URL || "https://backend-sta.vercel.app";
 
 // Valeurs attendues par le backend
 export const TRIMESTRES = ["1er Trimestre", "2e Trimestre", "3e Trimestre"];

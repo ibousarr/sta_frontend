@@ -54,7 +54,7 @@
   .m-lien:disabled { opacity: 0.5; }
 
   /* Cartes */
-  .m-saisie, .m-liste { display: flex; flex-direction: column; gap: 8px; }
+  .m-saisie, .m-liste, .m.public { display: flex; flex-direction: column; gap: 8px; }
   .m-recherche { width: 100%; min-height: 48px; padding: 8px 12px; font-size: 16px; border: 2px solid #cbd5e1; border-radius: 10px; }
   .m-compteur { margin: 0; color: #64748b; font-size: 0.85rem; }
   .m-vide { text-align: center; color: #64748b; padding: 24px 0; }

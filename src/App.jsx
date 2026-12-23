@@ -6,6 +6,7 @@ import {
 import { IoIosStar } from "react-icons/io";
 import { HiArrowNarrowRight } from "react-icons/hi";
 import { CardStatistiques } from "./components/CardStatistiques.jsx"
+import { PresentationEcole } from "./components/PresentationEcole.jsx"
 import { Utilisateurs } from "./Utilisateurs.jsx";
 import { Accueil } from "./Accueil.jsx";
 import { enregistrerFichier } from "./fichier.js";
@@ -29,7 +30,7 @@ function Application() {
   const [elevesCharges, setElevesCharges] = useState(false); // évite d'annoncer « aucune note » pendant le chargement
   const [afficherNoms, setAfficherNoms] = useState(false);
   const [elevesMerite, setElevesMerite] = useState([]);
-  const [onglet, setOnglet] = useState("affiche"); // saisie | bulletin | affiche | merite
+  const [onglet, setOnglet] = useState("public"); // saisie | bulletin | affiche | merite
   const [idSelectionne, setIdSelectionne] = useState(null);
   const [trimestre, setTrimestre] = useState(TRIMESTRES[0]);
   // Toujours à jour, même après un appel réseau
@@ -184,7 +185,7 @@ function Application() {
   const seDeconnecter = () => {
     localStorage.removeItem("session_ecole");
     setAuth(null);
-    setOnglet("affiche");
+    setOnglet("public");
     setEleves([]);
     setElevesMerite([]);
     setElevesCharges(false);
@@ -468,13 +469,13 @@ function Application() {
               className={`tab-btn ${onglet === "gestionEleves" ? "active" : ""}`}
               onClick={() => setOnglet("gestionEleves")}
             >
-              0. Gestion Elèves
+              0. Elèves
             </button>
             <button
               className={`tab-btn ${onglet === "saisie" ? "active" : ""}`}
               onClick={() => setOnglet("saisie")}
             >
-              1. Saisie des notes
+              1. Notes
             </button>
             <button
               className={`tab-btn ${onglet === "bulletin" ? "active" : ""}`}
@@ -523,7 +524,7 @@ function Application() {
                 className={`tab-btn ${onglet === "utilisateurs" ? "active" : ""}`}
                 onClick={() => setOnglet("utilisateurs")}
               >
-                9. Utilisateurs
+                10. Utilisateurs
               </button>
             )}
             {estSuperadmin && (
@@ -531,12 +532,19 @@ function Application() {
                 className={`tab-btn ${onglet === "parametres" ? "active" : ""}`}
                 onClick={() => setOnglet("parametres")}
               >
-                10. Paramètres
+                11. Paramètres
               </button>
             )}
+
             
           </div>
-        )}        
+        )}
+        <button
+          className={`tab-btn ${onglet === "public" ? "active" : ""}`}
+          onClick={() => setOnglet("public")}
+        >
+          09. Public
+        </button>        
       </div>
 
       {onglet === "parametres" && estSuperadmin && (
@@ -591,6 +599,13 @@ function Application() {
           onBulletin={(el) => { setIdSelectionne(el.id); setOnglet("bulletin"); }}
         />
       )}
+
+      {/*<button
+          className={`tab-btn ${onglet === "public" ? "active" : ""}`}
+          onClick={() => setOnglet("public")}
+        >
+          Public
+        </button>*/}
 
       {onglet === "affiche" && mobile && <MobileListe eleves={eleves} />}
       {onglet === "merite" && mobile && (
@@ -1356,6 +1371,10 @@ function Application() {
 
         </div>
       )}
+
+      {onglet === "public" &&(
+        <PresentationEcole eleves={eleves} />
+        )}
     </div>
   );
 }
