@@ -6,21 +6,28 @@ import {
 import { IoIosStar } from "react-icons/io";
 import { HiArrowNarrowRight } from "react-icons/hi";
 import { CardStatistiques } from "./components/CardStatistiques.jsx"
-import { PresentationEcole } from "./components/PresentationEcole.jsx"
-import StatistiqueCard from "./StatistiqueCard.jsx";
 import { Utilisateurs } from "./Utilisateurs.jsx";
 import { Accueil } from "./Accueil.jsx";
 import { enregistrerFichier } from "./fichier.js";
 import { Groupes } from "./Groupes.jsx";
 import { Parametres } from "./Parametres.jsx";
+import StatistiqueCard from "./StatistiqueCard.jsx";
+import { MobileNav } from "./MobileNav.jsx";
+import { MobileSaisie } from "./MobileSaisie.jsx";
+import { MobileListe } from "./MobileListe.jsx";
+import { MobileGestion } from "./MobileGestion.jsx";
+import { useEstMobile } from "./useEstMobile.js";
 import { SituationAnnuelle } from "./SituationAnnuelle.jsx";
 import { ConfigProvider, useConfig } from "./config.jsx";
 import "./app.css";
 import "./responsive.css";
+import "./mobile.css";
 
 function Application() {
   const { annee, academie, ief, lieu, ecole, classe, titulaire, directeur } = useConfig();
   const [eleves, setEleves] = useState([]);
+  const [elevesCharges, setElevesCharges] = useState(false); // évite d'annoncer « aucune note » pendant le chargement
+  const [afficherNoms, setAfficherNoms] = useState(false);
   const [elevesMerite, setElevesMerite] = useState([]);
   const [onglet, setOnglet] = useState("affiche"); // saisie | bulletin | affiche | merite
   const [idSelectionne, setIdSelectionne] = useState(null);
@@ -30,6 +37,7 @@ function Application() {
   trimestreActif.current = trimestre;
   const numeroDemande = useRef(0);
   const [chargementPdf, setChargementPdf] = useState(null);
+  const mobile = useEstMobile();
   const inputCsvRef = useRef(null);
   const [importEnCours, setImportEnCours] = useState(false);
   const [tousLesTrimestres, setTousLesTrimestres] = useState(true);
@@ -103,8 +111,10 @@ function Application() {
       alert(data.message);
       setNouvelEleve({ matricule: "", prenom: "", nom: "", sexe: "M", datnais: "", lieunais: "" });
       await charger();
+      return true;
     } catch (err) {
       gererErreur(err);
+      return false;
     } finally {
       setAjoutEnCours(false);
     }
@@ -151,9 +161,6 @@ function Application() {
   const [identifiant, setIdentifiant] = useState("");
   const [motDePasse, setMotDePasse] = useState("");
 
-  // Vérifie si l'utilisateur est un visiteur
-  const estVisiteur = auth?.utilisateur?.role === "visiteur";
-
   // Vérifie si l'utilisateur connecté est Directeur ou Titulaire
   const estSuperadmin = auth?.utilisateur?.role === "superadmin";
   const peutEditer =
@@ -169,7 +176,6 @@ function Application() {
       setAuth(data);
       setIdentifiant("");
       setMotDePasse("");
-      setOnglet("ecole");
     } catch (err) {
       alert(err.message);
     }
@@ -178,9 +184,10 @@ function Application() {
   const seDeconnecter = () => {
     localStorage.removeItem("session_ecole");
     setAuth(null);
-    setOnglet("ecole");
+    setOnglet("affiche");
     setEleves([]);
     setElevesMerite([]);
+    setElevesCharges(false);
     setEleveEnEdition(null);
   };
 
@@ -301,6 +308,7 @@ function Application() {
       if (numero !== numeroDemande.current) return; // réponse dépassée
       setEleves(data.ordre_alphabetique);
       setElevesMerite(data.ordre_de_merite);
+      setElevesCharges(true);
     } catch (err) {
       if (err.status === 401) gererErreur(err);
       else alert(`Chargement impossible : ${err.message}`);
@@ -316,6 +324,7 @@ function Application() {
     // Les id sont propres à chaque trimestre
     setEleves([]);
     setElevesMerite([]);
+    setElevesCharges(false);
     setIdSelectionne(null);
     setEleveEnEdition(null);
     setTrimestre(valeur);
@@ -405,135 +414,125 @@ function Application() {
         </label>
       </div>
 
-      <div className="tabs no-print w-full mx-auto">
+      {mobile && peutEditer && (
+        <MobileNav
+          onglet={onglet} setOnglet={setOnglet} estSuperadmin={estSuperadmin}
+          onImporter={() => inputCsvRef.current?.click()} onModele={telechargerModeleCsv} importEnCours={importEnCours}
+        />
+      )}
+
+      <div className="tabs no-print">
         {peutEditer && (
           <div>
             {estSuperadmin && (
-              <div className="no-print" style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-                <button
-                  type="button"
-                  className="tab-btn"
-                  onClick={telechargerModeleCsv}
-                  title="Télécharger un fichier CSV vierge prêt pour Excel"
+            <div className="no-print" style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
+              <button
+                type="button"
+                className="tab-btn"
+                onClick={telechargerModeleCsv}
+                title="Télécharger un fichier CSV vierge prêt pour Excel"
 
-                  style={{
-                    opacity: importEnCours ? 0.65 : 1,
-                    cursor: importEnCours ? "wait" : "pointer",
-                    backgroundColor: "green",
-                    color: "#fff",
-                  }}
-                >
-                  📄 Modèle
-                </button>
-                <input
-                  ref={inputCsvRef}
-                  type="file"
-                  accept=".csv,text/csv"
-                  onChange={gererImportCsv}
-                  style={{ display: "none" }}
-                />
-                <button
-                  type="button"
-                  className="tab-btn"
-                  disabled={importEnCours}
-                  onClick={() => inputCsvRef.current?.click()}
-                  style={{
-                    opacity: importEnCours ? 0.65 : 1,
-                    cursor: importEnCours ? "wait" : "pointer",
-                    backgroundColor: "#1e293b",
-                    color: "#fff",
-                  }}
-                >
-                  {importEnCours ? "⏳ Importation..." : "📂 Importer"}
-                </button>
-
-                <button
-                  className={`tab-btn ${onglet === "utilisateurs" ? "active" : ""}`}
-                  onClick={() => setOnglet("utilisateurs")}
-                >
-                  Utilisateurs
-                </button>
-              
-                <button
-                  className={`tab-btn ${onglet === "parametres" ? "active" : ""}`}
-                  onClick={() => setOnglet("parametres")}
-                >
-                  Paramètres
-                </button>
-              </div>
-            )}
-            <div className="mx-auto flex items-center gap-2 rounded bg-blue-600 px-4 py-2 text-gray-700 justify-content-around"> 
-                <button
-                  className={`tab-btn ${onglet === "ecole" ? "active" : ""}`}
-                  onClick={() => setOnglet("ecole")}
-                >
-                  Présentation
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "gestionEleves" ? "active" : ""}`}
-                  onClick={() => setOnglet("gestionEleves")}
-                >
-                  Elèves
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "saisie" ? "active" : ""}`}
-                  onClick={() => setOnglet("saisie")}
-                >
-                  Notes
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "bulletin" ? "active" : ""}`}
-                  onClick={() => setOnglet("bulletin")}
-                >
-                  Bulletins
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "affiche" ? "active" : ""}`}
-                  onClick={() => setOnglet("affiche")}
-                >
-                  Alphabétique
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "merite" ? "active" : ""}`}
-                  onClick={() => setOnglet("merite")}
-                >
-                  Mérite
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "diplomes" ? "active" : ""}`}
-                  onClick={() => setOnglet("diplomes")}
-                >
-                  Diplômes
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "annuel" ? "active" : ""}`}
-                  onClick={() => setOnglet("annuel")}
-                >
-                  Fin d'année
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "groupes" ? "active" : ""}`}
-                  onClick={() => setOnglet("groupes")}
-                >
-                  Groupes
-                </button>
+                style={{
+                  opacity: importEnCours ? 0.65 : 1,
+                  cursor: importEnCours ? "wait" : "pointer",
+                  backgroundColor: "green",
+                  color: "#fff",
+                }}
+              >
+                📄 Modèle CSV
+              </button>
+              <input
+                ref={inputCsvRef}
+                type="file"
+                accept=".csv,text/csv"
+                onChange={gererImportCsv}
+                style={{ display: "none" }}
+              />
+              <button
+                type="button"
+                className="tab-btn"
+                disabled={importEnCours}
+                onClick={() => inputCsvRef.current?.click()}
+                style={{
+                  opacity: importEnCours ? 0.65 : 1,
+                  cursor: importEnCours ? "wait" : "pointer",
+                  backgroundColor: "#1e293b",
+                  color: "#fff",
+                }}
+              >
+                {importEnCours ? "⏳ Importation..." : "📂 Importer CSV"}
+              </button>
             </div>
-            
-            {estVisiteur && (
-              <div>
-                <button
-                  className={`tab-btn ${onglet === "ecole" ? "active" : ""}`}
-                  onClick={() => setOnglet("ecole")}
-                >
-                  Présentation
-                </button>
-                <button
-                  className={`tab-btn ${onglet === "evaluations" ? "active" : ""}`}
-                  onClick={() => setOnglet("evaluations")}
-                >
-                  Evaluations
-                </button>
-              </div>
+            )}
+            <button
+              className={`tab-btn ${onglet === "gestionEleves" ? "active" : ""}`}
+              onClick={() => setOnglet("gestionEleves")}
+            >
+              0. Gestion Elèves
+            </button>
+            <button
+              className={`tab-btn ${onglet === "saisie" ? "active" : ""}`}
+              onClick={() => setOnglet("saisie")}
+            >
+              1. Saisie des notes
+            </button>
+            <button
+              className={`tab-btn ${onglet === "bulletin" ? "active" : ""}`}
+              onClick={() => setOnglet("bulletin")}
+            >
+              2. Bulletins
+            </button>
+            <button
+              className={`tab-btn ${onglet === "affiche" ? "active" : ""}`}
+              onClick={() => setOnglet("affiche")}
+            >
+              3. Alphabétique
+            </button>
+            <button
+              className={`tab-btn ${onglet === "merite" ? "active" : ""}`}
+              onClick={() => setOnglet("merite")}
+            >
+              4. Mérite
+            </button>
+            <button
+              className={`tab-btn ${onglet === "diplomes" ? "active" : ""}`}
+              onClick={() => setOnglet("diplomes")}
+            >
+              5. Diplômes
+            </button>
+            <button
+              className={`tab-btn ${onglet === "annuel" ? "active" : ""}`}
+              onClick={() => setOnglet("annuel")}
+            >
+              6. Fin d'année
+            </button>
+            <button
+              className={`tab-btn ${onglet === "presentation" ? "active" : ""}`}
+              onClick={() => setOnglet("presentation")}
+            >
+              7. Présentation
+            </button>
+            <button
+              className={`tab-btn ${onglet === "groupes" ? "active" : ""}`}
+              onClick={() => setOnglet("groupes")}
+            >
+              8. Groupes
+            </button>
+            {estSuperadmin && (
+              <button
+                className={`tab-btn ${onglet === "utilisateurs" ? "active" : ""}`}
+                onClick={() => setOnglet("utilisateurs")}
+              >
+                9. Utilisateurs
+              </button>
+            )}
+            {estSuperadmin && (
+              <button
+                className={`tab-btn ${onglet === "parametres" ? "active" : ""}`}
+                onClick={() => setOnglet("parametres")}
+              >
+                10. Paramètres
+              </button>
             )}
             
           </div>
@@ -548,13 +547,60 @@ function Application() {
         <Utilisateurs token={auth.access_token} moi={auth.utilisateur.username} onErreur={gererErreur} />
       )}
 
+      {onglet === "presentation" && peutEditer && (
+        <div>
+          <div className="card no-print" style={{ display: "flex", flexWrap: "wrap", gap: "10px", alignItems: "center", marginBottom: "16px" }}>
+            <div role="group" aria-label="Trimestre" style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              {TRIMESTRES.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={t === trimestre}
+                  className={`tab-btn ${t === trimestre ? "active" : ""}`}
+                  onClick={() => changerTrimestre(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+            <label>
+              <input type="checkbox" checked={afficherNoms} onChange={(e) => setAfficherNoms(e.target.checked)} />
+              {" "}Afficher le podium (noms des élèves)
+            </label>
+          </div>
+          {elevesCharges ? (
+            <StatistiqueCard eleves={eleves} trimestre={trimestre} afficherNoms={afficherNoms} />
+          ) : (
+            <p style={{ textAlign: "center", padding: "32px 0" }}>Chargement des résultats...</p>
+          )}
+        </div>
+      )}
+
       {onglet === "groupes" && peutEditer && <Groupes eleves={eleves} />}
 
       {onglet === "annuel" && peutEditer && (
         <SituationAnnuelle token={auth.access_token} onErreur={gererErreur} />
       )}
 
-      {onglet === "saisie" && (
+      {onglet === "saisie" && mobile && (
+        <MobileSaisie
+          eleves={eleves}
+          onNote={handleNoteChange}
+          onCertificat={telechargerCertificat}
+          onModifier={ouvrirEditionEleve}
+          onBulletin={(el) => { setIdSelectionne(el.id); setOnglet("bulletin"); }}
+        />
+      )}
+
+      {onglet === "affiche" && mobile && <MobileListe eleves={eleves} />}
+      {onglet === "merite" && mobile && (
+        <>
+          <MobileListe eleves={elevesMerite} classement />
+          <CardStatistiques eleves={elevesMerite} />
+        </>
+      )}
+
+      {onglet === "saisie" && !mobile && (
         <div className="card table-scroll">
           <table className="sticky-first">
             <thead>
@@ -621,7 +667,7 @@ function Application() {
                         title="Modifier les informations de l'élève"
                         style={{ backgroundColor: "#e0f2fe", color: "#0369a1", border: "1px solid #7dd3fc", borderRadius: "6px", padding: "4px 8px", marginRight: "6px", cursor: "pointer", fontSize: "0.85rem" }}
                       >
-                        ✏️ Mod
+                        ✏️ Modifier
                       </button>
                       <button
                         type="button"
@@ -629,7 +675,7 @@ function Application() {
                         title="Télécharger le certificat de scolarité de cet élève"
                         style={{ backgroundColor: "#ecfdf5", color: "#047857", border: "1px solid #6ee7b7", borderRadius: "6px", padding: "4px 8px", marginRight: "6px", cursor: "pointer", fontSize: "0.85rem" }}
                       >
-                        📄 CS
+                        📄 Certificat
                       </button>
                       <button
                         type="button"
@@ -637,7 +683,7 @@ function Application() {
                         title="Supprimer cet élève"
                         style={{ backgroundColor: "#fee2e2", color: "#b91c1c", border: "1px solid #fca5a5", borderRadius: "6px", padding: "4px 8px", cursor: "pointer", fontSize: "0.85rem" }}
                       >
-                        🗑️ Sup
+                        🗑️ Supprimer
                       </button>
                     </td>
                   )}
@@ -826,7 +872,7 @@ function Application() {
         </div>
       )}
 
-      {onglet === "affiche" && (
+      {onglet === "affiche" && !mobile && (
         <div>
             <div className="card" style={{ marginBottom: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 {/*<div style={{ padding: "8px" }}>{ecole} </div>
@@ -907,7 +953,7 @@ function Application() {
         </div>   
       )}
 
-      {onglet === "merite" && (
+      {onglet === "merite" && !mobile && (
               <div>
                   <div className="card" style={{ marginBottom: "20px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       {/*<div style={{ padding: "8px" }}>{ecole} </div>
@@ -915,7 +961,7 @@ function Application() {
                       <button className="tab-btn active no-print" onClick={() => window.print()}>🖨️ Imprimer l'ordre de mérite</button>
                   </div>
                   <div className="table-scroll">
-                  <table>
+<table>
                   <thead>
                     <tr>
                       <th rowSpan="2">N° </th>
@@ -976,7 +1022,7 @@ function Application() {
                     ))}
                   </tbody>
                 </table>
-                </div>
+</div>
                 <br />
                 <CardStatistiques eleves={eleves} /> 
               </div>  
@@ -1198,9 +1244,22 @@ function Application() {
         </div>
       )}
       
-      {onglet  === "gestionEleves" && (
+      {onglet === "gestionEleves" && mobile && peutEditer && (
+        <MobileGestion
+          eleves={eleves}
+          nouvelEleve={nouvelEleve} setNouvelEleve={setNouvelEleve}
+          tousLesTrimestres={tousLesTrimestres} setTousLesTrimestres={setTousLesTrimestres}
+          onAjouter={ajouterEleve} ajoutEnCours={ajoutEnCours}
+          eleveEnEdition={eleveEnEdition} setEleveEnEdition={setEleveEnEdition}
+          onEnregistrer={enregistrerInfosEleve} majEnCours={majInfosEnCours}
+          onModifier={ouvrirEditionEleve}
+          onSupprimer={(el) => supprimerEleve(el, Boolean(el.matricule))}
+          onCertificat={telechargerCertificat}
+        />
+      )}
+
+      {onglet === "gestionEleves" && !mobile && (
         <div>
-            <StatistiqueCard eleves={elevesMerite} trimestre={trimestre} />
             {peutEditer && eleveEnEdition && (
               <form
                 onSubmit={enregistrerInfosEleve}
@@ -1295,11 +1354,6 @@ function Application() {
               </form>
             )}
 
-        </div>
-      )}
-      {onglet === "ecole" && (
-        <div>
-          <PresentationEcole  eleves={eleves}/>
         </div>
       )}
     </div>
