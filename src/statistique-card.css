@@ -1,0 +1,120 @@
+/* Carte de statistiques 16:9 : toutes les tailles suivent la largeur de la carte (cqw) pour la projection. */
+.sc-zone { position: relative; background: #fff; }
+.sc-defilement { container-type: inline-size; overflow-x: auto; }
+.sc-cadre {
+  position: relative; display: flex; flex-direction: column;
+  width: 100%; min-width: 720px; aspect-ratio: 16 / 9;
+  background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 1.2cqw; overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.sc-drapeau { display: flex; height: 0.9cqw; }
+.sc-drapeau i { flex: 1; }
+.sc-drapeau i:nth-child(1) { background: #00853f; }
+.sc-drapeau i:nth-child(2) { background: #fdef42; }
+.sc-drapeau i:nth-child(3) { background: #e31b23; }
+
+.sc-entete { display: flex; justify-content: space-between; align-items: center; padding: 1.3cqw 2.4cqw 1cqw; }
+.sc-entete h2 { margin: 0; font-size: 2.9cqw; line-height: 1.1; color: #00693e; }
+.sc-entete p { margin: 0.4cqw 0 0; font-size: 1.45cqw; color: #475569; }
+.sc-effectif { display: flex; align-items: baseline; gap: 0.8cqw; text-align: right; }
+.sc-effectif strong { font-size: 4cqw; line-height: 1; color: #92400e; }
+.sc-effectif span { max-width: 11cqw; font-size: 1.25cqw; color: #475569; text-align: left; }
+
+.sc-corps {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 30% 1fr; gap: 1.2cqw; padding: 0.6cqw 2.4cqw 1cqw;
+}
+.sc-vide { flex: 1; display: grid; place-items: center; margin: 0; font-size: 2cqw; color: #64748b; }
+
+.sc-kpi {
+  grid-column: span 3; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  background: #f0f7f2; border-radius: 1cqw; padding: 0.8cqw; text-align: center; min-height: 0;
+}
+.sc-kpi strong { font-size: 5.2cqw; line-height: 1; color: #00693e; }
+.sc-kpi > span { margin-top: 0.7cqw; font-size: 1.45cqw; color: #334155; }
+.sc-kpi small { display: block; font-size: 1.1cqw; color: #64748b; }
+.sc-haut strong { color: #15803d; }
+.sc-bas strong { color: #b91c1c; }
+.sc-kpi-jauge { flex-direction: row; gap: 1.2cqw; }
+.sc-kpi-jauge > span { margin: 0; text-align: left; font-weight: 600; }
+.sc-jauge { height: 100%; max-height: 10cqw; aspect-ratio: 1; }
+.sc-jauge-texte { font-size: 18px; font-weight: 700; fill: #0f172a; }
+
+.sc-panneau { background: #fff; border: 1px solid #e2e8f0; border-radius: 1cqw; padding: 1cqw 1.4cqw; min-height: 0; overflow: hidden; }
+.sc-panneau h3 { margin: 0 0 0.8cqw; font-size: 1.6cqw; color: #00693e; }
+.sc-p-sexe { grid-column: span 3; }
+.sc-p-tranches { grid-column: span 5; display: flex; flex-direction: column; }
+.sc-p-matieres { grid-column: span 4; }
+
+.sc-piste { height: 1.5cqw; background: #e2e8f0; border-radius: 1cqw; overflow: hidden; }
+.sc-piste > div { height: 100%; border-radius: 1cqw; }
+
+.sc-sexe { margin-bottom: 1cqw; }
+.sc-sexe-ligne { display: flex; justify-content: space-between; font-size: 1.5cqw; margin-bottom: 0.3cqw; }
+.sc-sexe-ligne strong { font-size: 1.9cqw; }
+.sc-sexe small { display: block; margin-top: 0.3cqw; font-size: 1.05cqw; color: #64748b; }
+.sc-podium { margin: 0.6cqw 0 0; padding: 0; list-style: none; font-size: 1.2cqw; line-height: 1.5; }
+
+.sc-histogramme { flex: 1; min-height: 0; display: flex; gap: 1cqw; align-items: stretch; }
+.sc-colonne { flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 0; }
+.sc-colonne b { font-size: 1.9cqw; }
+.sc-colonne-zone { flex: 1; width: 100%; display: flex; align-items: flex-end; min-height: 0; border-bottom: 0.2cqw solid #94a3b8; }
+.sc-colonne-zone > div { width: 100%; min-height: 0.3cqw; border-radius: 0.5cqw 0.5cqw 0 0; }
+.sc-colonne span { margin-top: 0.4cqw; font-size: 1.4cqw; font-weight: 700; }
+.sc-colonne small { font-size: 1.05cqw; color: #64748b; }
+
+.sc-matiere { display: grid; grid-template-columns: 1fr 7cqw; column-gap: 0.8cqw; align-items: center; margin-bottom: 0.7cqw; font-size: 1.3cqw; }
+.sc-matiere > .sc-piste { grid-column: 1; grid-row: 2; height: 1.1cqw; }
+.sc-matiere > strong { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-size: 1.5cqw; white-space: nowrap; }
+.sc-fort { color: #15803d; font-style: normal; font-size: 1.05cqw; }
+.sc-faible { color: #b91c1c; font-style: normal; font-size: 1.05cqw; }
+
+.sc-pied { padding: 0.5cqw 16cqw 0.9cqw 2.4cqw; font-size: 1.05cqw; color: #64748b; }
+
+.sc-plein { position: absolute; right: 1.6cqw; bottom: 0.7cqw; z-index: 2; padding: 0.35cqw 1cqw; border: 1px solid #cbd5e1; border-radius: 0.6cqw; background: #fff; cursor: pointer; font-size: 1.15cqw; color: #334155; }
+
+/* Plein écran : la carte occupe tout l'écran en gardant son format 16:9 */
+.sc-zone:fullscreen { display: grid; place-items: center; background: #fff; }
+.sc-zone:fullscreen .sc-defilement { width: min(100vw, calc(100vh * 16 / 9)); }
+.sc-zone:fullscreen .sc-cadre { border: none; border-radius: 0; }
+.sc-zone:-webkit-full-screen { display: grid; place-items: center; background: #fff; }
+.sc-zone:-webkit-full-screen .sc-defilement { width: min(100vw, calc(100vh * 16 / 9)); }
+.sc-zone:-webkit-full-screen .sc-cadre { border: none; border-radius: 0; }
+
+/* Écran étroit (téléphone) : mise en page verticale, tailles lisibles ; la version 16:9 reste réservée à la projection */
+@container (max-width: 640px) {
+  .sc-cadre { min-width: 0; aspect-ratio: auto; border-radius: 12px; }
+  .sc-drapeau { height: 6px; }
+  .sc-entete { padding: 12px 14px 6px; }
+  .sc-entete h2 { font-size: 1.25rem; }
+  .sc-entete p { font-size: 0.85rem; margin-top: 2px; }
+  .sc-effectif strong { font-size: 2rem; }
+  .sc-effectif span { max-width: none; font-size: 0.75rem; }
+  .sc-corps { grid-template-columns: 1fr 1fr; grid-template-rows: none; gap: 10px; padding: 6px 14px 10px; }
+  .sc-kpi { grid-column: span 1; padding: 12px 8px; border-radius: 10px; }
+  .sc-kpi-jauge, .sc-bas { grid-column: span 2; }
+  .sc-kpi strong { font-size: 2.2rem; }
+  .sc-kpi > span { font-size: 0.85rem; margin-top: 4px; }
+  .sc-kpi small { font-size: 0.72rem; }
+  .sc-jauge { max-height: 90px; }
+  .sc-panneau { grid-column: span 2; padding: 12px; border-radius: 10px; overflow: visible; }
+  .sc-panneau h3 { font-size: 1rem; margin-bottom: 8px; }
+  .sc-piste { height: 12px; }
+  .sc-sexe-ligne { font-size: 0.95rem; }
+  .sc-sexe-ligne strong { font-size: 1.1rem; }
+  .sc-sexe small { font-size: 0.72rem; }
+  .sc-podium { font-size: 0.85rem; }
+  .sc-histogramme { flex: none; height: 190px; gap: 6px; }
+  .sc-colonne b { font-size: 1rem; }
+  .sc-colonne span { font-size: 0.85rem; }
+  .sc-colonne small { font-size: 0.62rem; }
+  .sc-matiere { grid-template-columns: 1fr 58px; margin-bottom: 8px; font-size: 0.85rem; }
+  .sc-matiere > .sc-piste { height: 9px; }
+  .sc-matiere > strong { font-size: 0.95rem; }
+  .sc-fort, .sc-faible { font-size: 0.7rem; }
+  .sc-pied { padding: 4px 14px 8px; font-size: 0.72rem; }
+  .sc-plein { position: static; display: block; margin: 0 14px 12px auto; padding: 6px 12px; font-size: 0.85rem; border-radius: 6px; }
+}
+
+@media print { .sc-plein { display: none; } .sc-defilement { overflow: visible; } .sc-cadre { min-width: 0; } }

@@ -1,0 +1,98 @@
+/* Affichage téléphone et tablette : ces règles ne concernent que l'écran, jamais l'impression. */
+
+@media screen {
+  .table-scroll,
+  .apercu-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+}
+
+/* Tablette */
+@media screen and (max-width: 1024px) {
+  .tabs,
+  .tabs > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .table-scroll table {
+    font-size: 0.85rem;
+  }
+}
+
+/* Téléphone et petite tablette */
+@media screen and (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .header > div {
+    text-align: left !important;
+  }
+  .header h2 {
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+  }
+  .header h2:nth-of-type(2) {
+    display: none; /* ligne de tirets décorative */
+  }
+
+  /* Boutons et champs faciles à toucher ; 16 px évite le zoom automatique sur iPhone */
+  .tab-btn,
+  .card button,
+  .card input,
+  .card select,
+  .table-scroll button {
+    min-height: 44px;
+  }
+  .card input:not([type="checkbox"]),
+  .card select {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+  }
+
+  /* Barres d'outils et formulaires : empilés en colonne */
+  .card.no-print {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+  .card.no-print > * {
+    max-width: 100%;
+  }
+
+  /* Colonne des noms toujours visible pendant la saisie des notes */
+  .table-scroll .sticky-first td:first-child,
+  .table-scroll .sticky-first th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+  }
+  .table-scroll .sticky-first th:first-child {
+    background: #f3f4f6;
+  }
+  .table-scroll td input[type="number"] {
+    min-width: 64px;
+    min-height: 40px;
+    font-size: 16px;
+  }
+
+  /* Aperçus A4 / A5 : défilement horizontal, la barre d'outils reste à la largeur de l'écran */
+  .saut-page-pdf {
+    overflow-x: auto;
+  }
+  .saut-page-pdf > .no-print {
+    width: auto !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+/* Groupes de travail : une carte ne se coupe pas entre deux pages à l’impression */
+.groupe-card { break-inside: avoid; }

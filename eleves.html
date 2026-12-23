@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Bulletins CFEE - Classe de CM2 (Sénégal)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        senegal: {
+                            green: '#00853F',
+                            yellow: '#FDEF42',
+                            red: '#E31B23',
+                        },
+                        forest: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés et règles d'impression */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* Suppression des flèches sur les champs numériques pour un tableau plus propre */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        /* Barres de défilement discrètes pour le grand tableau */
+        .table-container::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Règles d'impression A4 strictes */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background-color: #ffffff !important;
+                margin: 0;
+                padding: 0;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .bulletin-page {
+                box-shadow: none !important;
+                border: 1.5px solid #1e293b !important;
+                margin: 0 auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 12px 16px !important;
+                page-break-after: always;
+                break-after: page;
+            }
+            .bulletin-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            /* Masquer les bordures des zones éditables à l'impression */
+            .editable-field {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                resize: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- NOTIFICATION TOAST (Remplace alert/confirm) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- MODALE DE CONFIRMATION PERSONNALISÉE -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6 border border-slate-200">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-800">Confirmation requise</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6">Êtes-vous sûr de vouloir effectuer cette action ?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 transition">Annuler</button>
+                <button id="confirm-ok" class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 transition">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EN-TÊTE DE L'APPLICATION (Masqué à l'impression) -->
+    <header class="bg-gradient-to-r from-forest-900 via-forest-800 to-slate-800 text-white shadow-md no-print">
+        <!-- Liseré drapeau Sénégal -->
+        <div class="h-1.5 w-full flex">
+            <div class="w-1/3 bg-[#00853F]"></div>
+            <div class="w-1/3 bg-[#FDEF42]"></div>
+            <div class="w-1/3 bg-[#E31B23]"></div>
+        </div>
+        
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/10 p-2.5 rounded-xl border border-white/20">
+                        <i class="fa-solid fa-graduation-cap text-2xl text-emerald-300"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">Gestion des Bulletins CFEE</h1>
+                            <span class="px-2 py-0.5 text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full">CM2 • Barème 200 pts</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300">Système officiel d'évaluation du Curriculum de l'Éducation de Base (Sénégal)</p>
+                    </div>
+                </div>
+
+                <!-- Actions rapides Export / Import -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="exportCSV()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-lg border border-white/20 transition flex items-center gap-1.5" title="Exporter les notes au format Excel/CSV">
+                        <i class="fa-solid fa-file-csv text-emerald-300"></i> Export CSV
+                    </button>
+                    <button onclick="exportJSON()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-lg border border-white/20 transition flex items-center gap-1.5" title="Sauvegarder une copie de sécurité">
+                        <i class="fa-solid fa-download text-sky-300"></i> Sauvegarde
+                    </button>
+                    <label class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white text-xs font-medium rounded-lg border border-white/20 transition flex items-center gap-1.5 cursor-pointer" title="Restaurer une sauvegarde JSON">
+                        <i class="fa-solid fa-upload text-amber-300"></i> Restaurer
+                        <input type="file" id="import-json" accept=".json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- BARRE DE PARAMÈTRES DE LA CLASSE (Accordéon pliable) -->
+            <div class="mt-4 pt-3 border-t border-white/15">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+                        <i class="fa-solid fa-school"></i> Paramètres de l'établissement & de l'examen
+                    </span>
+                    <button onclick="toggleSettings()" id="toggle-settings-btn" class="text-xs text-slate-300 hover:text-white underline">
+                        Masquer les paramètres
+                    </button>
+                </div>
+                <div id="settings-panel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 transition-all">
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">IA / IEF</label>
+                        <input type="text" id="cfg-ief" oninput="updateConfig()" class="w-full px-2.5 py-1.5 text-xs bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" placeholder="Ex: IA Ziguinchor / IEF Bignona 1">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">École Élémentaire</label>
+                        <input type="text" id="cfg-ecole" oninput="updateConfig()" class="w-full px-2.5 py-1.5 text-xs bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" placeholder="Ex: École Élémentaire Badioncoto">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Année Scolaire</label>
+                        <input type="text" id="cfg-annee" oninput="updateConfig()" class="w-full px-2.5 py-1.5 text-xs bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" placeholder="Ex: 2026 - 2027">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Intitulé de l'évaluation</label>
+                        <input type="text" id="cfg-eval" oninput="updateConfig()" class="w-full px-2.5 py-1.5 text-xs bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" placeholder="Ex: Examen Blanc N°1 - CFEE">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-300 mb-1">Maître / Maîtresse (CM2)</label>
+                        <input type="text" id="cfg-maitre" oninput="updateConfig()" class="w-full px-2.5 py-1.5 text-xs bg-white/10 border border-white/20 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" placeholder="Ex: M. Mamadou DIALLO">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION PAR ONGLETS (Masquée à l'impression) -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex space-x-2 sm:space-x-6 overflow-x-auto">
+                <button onclick="switchTab('saisie')" id="tab-btn-saisie" class="tab-btn py-3.5 px-3 border-b-2 border-forest-700 text-forest-800 font-semibold text-sm flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-table-list"></i>
+                    <span>1. Saisie des notes & Classe</span>
+                </button>
+                <button onclick="switchTab('bulletin')" id="tab-btn-bulletin" class="tab-btn py-3.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <span>2. Bulletins Individuels (Impression)</span>
+                </button>
+                <button onclick="switchTab('stats')" id="tab-btn-stats" class="tab-btn py-3.5 px-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-medium text-sm flex items-center gap-2 whitespace-nowrap transition">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>3. Statistiques & Remédiation</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 1 : SAISIE DES NOTES & TABLEAU DE BORD             -->
+        <!-- ========================================================= -->
+        <section id="tab-saisie" class="space-y-6 no-print">
+            
+            <!-- Bandeau KPIs de la classe -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="p-2.5 rounded-lg bg-slate-100 text-slate-700">
+                        <i class="fa-solid fa-users text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Effectif évalué</p>
+                        <p id="kpi-effectif" class="text-xl font-bold text-slate-800">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
+                        <i class="fa-solid fa-user-check text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Admis (≥ 100/200)</p>
+                        <p id="kpi-admis" class="text-xl font-bold text-emerald-700">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="p-2.5 rounded-lg bg-blue-50 text-blue-600">
+                        <i class="fa-solid fa-percent text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Taux de réussite</p>
+                        <p id="kpi-taux" class="text-xl font-bold text-blue-700">0%</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+                        <i class="fa-solid fa-calculator text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Moyenne Classe</p>
+                        <p id="kpi-moyenne" class="text-lg font-bold text-slate-800">0.0 <span class="text-xs font-normal text-slate-500">/ 20</span></p>
+                    </div>
+                </div>
+
+                <div class="col-span-2 sm:col-span-1 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3">
+                    <div class="p-2.5 rounded-lg bg-purple-50 text-purple-600">
+                        <i class="fa-solid fa-trophy text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Meilleur Total</p>
+                        <p id="kpi-max" class="text-lg font-bold text-purple-700">0 <span class="text-xs font-normal text-slate-500">/ 200</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barre d'outils du tableau -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="addStudent()" class="px-4 py-2 bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Ajouter un élève
+                    </button>
+                    <div class="relative">
+                        <i class="fa-solid fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-student" oninput="renderTable()" placeholder="Rechercher un élève..." class="pl-8 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-forest-600 w-48 sm:w-64">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="confirmLoadDemo()" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> Données démo
+                    </button>
+                    <button onclick="confirmClearAll()" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-medium rounded-lg border border-red-200 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-trash-can"></i> Vider la liste
+                    </button>
+                </div>
+            </div>
+
+            <!-- Légende des barèmes -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 bg-slate-100 px-4 py-2.5 rounded-lg border border-slate-200">
+                <span class="font-semibold text-slate-800"><i class="fa-solid fa-circle-info text-forest-700 mr-1"></i>Barème officiel CFEE (200 pts) :</span>
+                <span><strong class="text-blue-700">LC (60)</strong> : Comp.(10) + Ress.(30) + Prod.(20)</span>
+                <span>•</span>
+                <span><strong class="text-emerald-700">Maths (60)</strong> : Ress.(40) + Prob.(20)</span>
+                <span>•</span>
+                <span><strong class="text-amber-700">ESVS (48)</strong> : DM(24) + EDD(24)</span>
+                <span>•</span>
+                <span><strong class="text-purple-700">EPSA (32)</strong> : Dessin(10) + Récit.(10) + EPS(12)</span>
+            </div>
+
+            <!-- Tableau de saisie interactif -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="table-container overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs">
+                        <thead>
+                            <!-- Ligne 1 : Groupes de domaines -->
+                            <tr class="bg-slate-800 text-white text-[11px] uppercase tracking-wider">
+                                <th rowspan="2" class="p-2.5 border-r border-slate-700 text-center w-10 sticky left-0 bg-slate-800 z-20">N°</th>
+                                <th rowspan="2" class="p-2.5 border-r border-slate-700 min-w-[180px] sticky left-10 bg-slate-800 z-20">Prénom & Nom de l'élève</th>
+                                <th rowspan="2" class="p-2.5 border-r border-slate-700 text-center w-14">Sexe</th>
+                                
+                                <th colspan="4" class="p-2 text-center bg-blue-900 border-r border-slate-700">Langue & Communication (60 pts)</th>
+                                <th colspan="3" class="p-2 text-center bg-emerald-900 border-r border-slate-700">Mathématiques (60 pts)</th>
+                                <th colspan="3" class="p-2 text-center bg-amber-900 border-r border-slate-700">ESVS (48 pts)</th>
+                                <th colspan="4" class="p-2 text-center bg-purple-900 border-r border-slate-700">EPSA (32 pts)</th>
+                                
+                                <th colspan="4" class="p-2 text-center bg-slate-900">Résultats CFEE</th>
+                                <th rowspan="2" class="p-2.5 text-center w-20">Actions</th>
+                            </tr>
+                            <!-- Ligne 2 : Sous-épreuves et plafonds -->
+                            <tr class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-300 text-[11px]">
+                                <!-- LC -->
+                                <th class="p-2 text-center bg-blue-50/80 border-r border-slate-200 w-16" title="Compréhension de texte">Comp.<br><span class="text-blue-700 font-bold">/10</span></th>
+                                <th class="p-2 text-center bg-blue-50/80 border-r border-slate-200 w-16" title="Contrôle des ressources (Voc, Gram, Conj, Orth)">Ress.<br><span class="text-blue-700 font-bold">/30</span></th>
+                                <th class="p-2 text-center bg-blue-50/80 border-r border-slate-200 w-16" title="Production d'écrits">Prod.<br><span class="text-blue-700 font-bold">/20</span></th>
+                                <th class="p-2 text-center bg-blue-100 text-blue-900 border-r border-slate-300 w-16">Tot LC<br><span class="font-bold">/60</span></th>
+                                
+                                <!-- Maths -->
+                                <th class="p-2 text-center bg-emerald-50/80 border-r border-slate-200 w-16" title="Contrôle des ressources (Num, Géom, Mesure)">Ress.<br><span class="text-emerald-700 font-bold">/40</span></th>
+                                <th class="p-2 text-center bg-emerald-50/80 border-r border-slate-200 w-16" title="Résolution de problèmes">Prob.<br><span class="text-emerald-700 font-bold">/20</span></th>
+                                <th class="p-2 text-center bg-emerald-100 text-emerald-900 border-r border-slate-300 w-16">Tot Ma.<br><span class="font-bold">/60</span></th>
+
+                                <!-- ESVS -->
+                                <th class="p-2 text-center bg-amber-50/80 border-r border-slate-200 w-16" title="Découverte du Monde (Hist, Géo, IST)">DM<br><span class="text-amber-700 font-bold">/24</span></th>
+                                <th class="p-2 text-center bg-amber-50/80 border-r border-slate-200 w-16" title="Éducation au Développement Durable">EDD<br><span class="text-amber-700 font-bold">/24</span></th>
+                                <th class="p-2 text-center bg-amber-100 text-amber-900 border-r border-slate-300 w-16">Tot ES.<br><span class="font-bold">/48</span></th>
+
+                                <!-- EPSA -->
+                                <th class="p-2 text-center bg-purple-50/80 border-r border-slate-200 w-16" title="Arts plastiques / Dessin">Dessin<br><span class="text-purple-700 font-bold">/10</span></th>
+                                <th class="p-2 text-center bg-purple-50/80 border-r border-slate-200 w-16" title="Récitation / Chant">Récit.<br><span class="text-purple-700 font-bold">/10</span></th>
+                                <th class="p-2 text-center bg-purple-50/80 border-r border-slate-200 w-16" title="Éducation Physique et Sportive">EPS<br><span class="text-purple-700 font-bold">/12</span></th>
+                                <th class="p-2 text-center bg-purple-100 text-purple-900 border-r border-slate-300 w-16">Tot EP.<br><span class="font-bold">/32</span></th>
+
+                                <!-- Résultats -->
+                                <th class="p-2 text-center bg-slate-200 text-slate-900 border-r border-slate-300 w-20">TOTAL<br><span class="font-bold">/200</span></th>
+                                <th class="p-2 text-center bg-slate-200 text-slate-900 border-r border-slate-300 w-16">Moy.<br><span class="font-bold">/20</span></th>
+                                <th class="p-2 text-center bg-slate-200 text-slate-900 border-r border-slate-300 w-14">Rang</th>
+                                <th class="p-2 text-center bg-slate-200 text-slate-900 border-r border-slate-300 w-28">Décision</th>
+                            </tr>
+                        </thead>
+                        <tbody id="grades-tbody" class="divide-y divide-slate-200">
+                            <!-- Généré dynamiquement par JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-state" class="hidden p-8 text-center text-slate-500">
+                    <i class="fa-solid fa-folder-open text-3xl text-slate-300 mb-2"></i>
+                    <p class="text-sm font-medium">Aucun élève dans la liste.</p>
+                    <button onclick="addStudent()" class="mt-3 px-4 py-1.5 bg-forest-700 text-white text-xs font-semibold rounded-lg">Ajouter un premier élève</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 2 : BULLETINS INDIVIDUELS IMPRIMABLES              -->
+        <!-- ========================================================= -->
+        <section id="tab-bulletin" class="hidden space-y-6">
+            
+            <!-- Barre de contrôle d'impression (Masquée à l'impression) -->
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 no-print">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="prevStudent()" class="p-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition" title="Élève précédent">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <select id="student-selector" onchange="selectStudentFromDropdown()" class="px-3 py-2 text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:border-forest-600 min-w-[220px]">
+                        <!-- Options générées par JS -->
+                    </select>
+                    <button onclick="nextStudent()" class="p-2 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 transition" title="Élève suivant">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-slate-500 hidden lg:inline mr-2">
+                        <i class="fa-solid fa-pen-to-square text-forest-600"></i> Cliquez sur les appréciations pour les modifier avant impression
+                    </span>
+                    <button onclick="printSingleBulletin()" class="px-4 py-2 bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Imprimer ce bulletin
+                    </button>
+                    <button onclick="printAllBulletins()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg shadow-sm transition flex items-center gap-2">
+                        <i class="fa-solid fa-copy"></i> Imprimer toute la classe
+                    </button>
+                </div>
+            </div>
+
+            <!-- Conteneur d'aperçu du bulletin (ou de tous les bulletins lors de l'impression groupée) -->
+            <div id="bulletins-render-area" class="space-y-8">
+                <!-- Le bulletin officiel est injecté ici -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ONGLET 3 : STATISTIQUES & REMÉDIATION                     -->
+        <!-- ========================================================= -->
+        <section id="tab-stats" class="hidden space-y-6 no-print">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-magnifying-glass-chart text-forest-700"></i>
+                            Analyse des performances par sous-épreuve (Aide à la remédiation)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-1">Pourcentage d'élèves ayant obtenu au moins la moitié des points (≥ 50%) dans chaque compétence du CFEE.</p>
+                    </div>
+                    <span class="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg text-xs font-medium">
+                        Seuil d'alerte remédiation : &lt; 60% de réussite
+                    </span>
+                </div>
+
+                <div id="remediation-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Cartes d'analyse générées par JS -->
+                </div>
+            </div>
+
+            <!-- Répartition par mentions et par sexe -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-award text-amber-500"></i> Répartition par Mention (CFEE)
+                    </h3>
+                    <div id="mentions-breakdown" class="space-y-3">
+                        <!-- Généré par JS -->
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+                        <i class="fa-solid fa-venus-mars text-blue-600"></i> Comparatif Filles / Garçons
+                    </h3>
+                    <div id="gender-breakdown" class="space-y-4">
+                        <!-- Généré par JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE (Masqué à l'impression) -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+            <p>Outil pédagogique de gestion des évaluations CM2 — Conforme au barème officiel du CFEE (Sénégal).</p>
+            <p><i class="fa-solid fa-floppy-disk text-emerald-600 mr-1"></i> Sauvegarde automatique locale activée dans votre navigateur.</p>
+        </div>
+    </footer>
+
+    <!-- LOGIQUE JAVASCRIPT COMPLÈTE -->
+    <script>
+        // =========================================================================
+        // 1. CONFIGURATION & DONNÉES INITIALES (BARÈME OFFICIEL CFEE 200 POINTS)
+        // =========================================================================
+        const STORAGE_KEY = 'cfee_cm2_data_v1';
+
+        const MAX_SCORES = {
+            lc_comp: 10,
+            lc_ress: 30,
+            lc_prod: 20,
+            ma_ress: 40,
+            ma_prob: 20,
+            es_dm: 24,
+            es_edd: 24,
+            ep_dessin: 10,
+            ep_recit: 10,
+            ep_eps: 12
+        };
+
+        const DEFAULT_CONFIG = {
+            ief: "IA de Ziguinchor / IEF de Bignona 1",
+            ecole: "École Élémentaire Publique de Badioncoto",
+            annee: "2026 - 2027",
+            evaluation: "Examen Blanc N°1 — Préparation CFEE",
+            maitre: "M. Ousmane SONKO"
+        };
+
+        const DEMO_STUDENTS = [
+            {
+                id: 'st_1',
+                name: 'Aïssatou DIALLO',
+                sex: 'F',
+                lc_comp: 8.5, lc_ress: 24, lc_prod: 16,
+                ma_ress: 34, ma_prob: 16,
+                es_dm: 20, es_edd: 21,
+                ep_dessin: 8, ep_recit: 9, ep_eps: 10,
+                app_lc: '', app_ma: '', app_es: '', app_ep: '',
+                observation: "Excellente élève, sérieuse et régulière. Continue ainsi pour décrocher le CFEE avec brio !"
+            },
+            {
+                id: 'st_2',
+                name: 'Mamadou Lamine NDIAYE',
+                sex: 'M',
+                lc_comp: 7, lc_ress: 21, lc_prod: 13,
+                ma_ress: 32, ma_prob: 15,
+                es_dm: 18, es_edd: 17,
+                ep_dessin: 7.5, ep_recit: 8, ep_eps: 11,
+                app_lc: '', app_ma: '', app_es: '', app_ep: '',
+                observation: "Bon ensemble. Doit encore consolider la production d'écrits pour viser une très bonne mention."
+            },
+            {
+                id: 'st_3',
+                name: 'Fatou Kiné SOW',
+                sex: 'F',
+                lc_comp: 6, lc_ress: 17, lc_prod: 11,
+                ma_ress: 22, ma_prob: 9,
+                es_dm: 14, es_edd: 15,
+                ep_dessin: 8, ep_recit: 8.5, ep_eps: 9,
+                app_lc: '', app_ma: '', app_es: '', app_ep: '',
+                observation: "Résultats satisfaisants (admissible), mais la résolution de problèmes en mathématiques nécessite un entraînement renforcé."
+            },
+            {
+                id: 'st_4',
+                name: 'Ibrahima Khalil BADJI',
+                sex: 'M',
+                lc_comp: 4.5, lc_ress: 12, lc_prod: 7,
+                ma_ress: 16, ma_prob: 6,
+                es_dm: 10, es_edd: 11,
+                ep_dessin: 6, ep_recit: 6.5, ep_eps: 10,
+                app_lc: '', app_ma: '', app_es: '', app_ep: '',
+                observation: "En dessous du seuil d'admission (100/200). Des séances de remédiation ciblées en français et mathématiques sont indispensables."
+            },
+            {
+                id: 'st_5',
+                name: 'Mariama Coly SAMBOU',
+                sex: 'F',
+                lc_comp: 7.5, lc_ress: 22.5, lc_prod: 14,
+                ma_ress: 28, ma_prob: 12,
+                es_dm: 17, es_edd: 19,
+                ep_dessin: 9, ep_recit: 8, ep_eps: 9.5,
+                app_lc: '', app_ma: '', app_es: '', app_ep: '',
+                observation: "Très bonne dynamique de travail. Persévère dans tes efforts."
+            }
+        ];
+
+        // État global de l'application
+        let appState = {
+            config: { ...DEFAULT_CONFIG },
+            students: [],
+            selectedStudentId: null,
+            printModeAll: false
+        };
+
+        // =========================================================================
+        // 2. INITIALISATION & PERSISTANCE (LOCALSTORAGE)
+        // =========================================================================
+        window.onload = function() {
+            loadState();
+            populateConfigInputs();
+            recalculateAndRenderAll();
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState.config = { ...DEFAULT_CONFIG, ...(parsed.config || {}) };
+                    appState.students = Array.isArray(parsed.students) ? parsed.students : [];
+                } else {
+                    // Premier lancement : charger les données de démonstration
+                    appState.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+                    saveState();
+                }
+            } catch (e) {
+                console.error("Erreur de lecture localStorage:", e);
+                appState.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+            }
+            if (appState.students.length > 0 && !appState.selectedStudentId) {
+                appState.selectedStudentId = appState.students[0].id;
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    config: appState.config,
+                    students: appState.students
+                }));
+            } catch (e) {
+                console.error("Erreur d'enregistrement localStorage:", e);
+            }
+        }
+
+        function populateConfigInputs() {
+            document.getElementById('cfg-ief').value = appState.config.ief || '';
+            document.getElementById('cfg-ecole').value = appState.config.ecole || '';
+            document.getElementById('cfg-annee').value = appState.config.annee || '';
+            document.getElementById('cfg-eval').value = appState.config.evaluation || '';
+            document.getElementById('cfg-maitre').value = appState.config.maitre || '';
+        }
+
+        function updateConfig() {
+            appState.config.ief = document.getElementById('cfg-ief').value;
+            appState.config.ecole = document.getElementById('cfg-ecole').value;
+            appState.config.annee = document.getElementById('cfg-annee').value;
+            appState.config.evaluation = document.getElementById('cfg-eval').value;
+            appState.config.maitre = document.getElementById('cfg-maitre').value;
+            saveState();
+            if (!document.getElementById('tab-bulletin').classList.contains('hidden')) {
+                renderBulletins();
+            }
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settings-panel');
+            const btn = document.getElementById('toggle-settings-btn');
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                btn.textContent = "Masquer les paramètres";
+            } else {
+                panel.classList.add('hidden');
+                btn.textContent = "Afficher les paramètres";
+            }
+        }
+
+        // =========================================================================
+        // 3. MOTEUR DE CALCUL CFEE (TOTAUX, MOYENNES, RANGS, MENTIONS)
+        // =========================================================================
+        function computeStudentMetrics(st) {
+            const val = (v) => (v === '' || v === null || isNaN(parseFloat(v))) ? 0 : parseFloat(v);
+
+            const tot_lc = round2(val(st.lc_comp) + val(st.lc_ress) + val(st.lc_prod));
+            const tot_ma = round2(val(st.ma_ress) + val(st.ma_prob));
+            const tot_es = round2(val(st.es_dm) + val(st.es_edd));
+            const tot_ep = round2(val(st.ep_dessin) + val(st.ep_recit) + val(st.ep_eps));
+
+            const total = round2(tot_lc + tot_ma + tot_es + tot_ep);
+            const moyenne = round2(total / 10);
+            const admis = total >= 100;
+
+            let mention = "Insuffisant";
+            let mentionColor = "red";
+            if (total >= 160) {
+                mention = "Très Bien";
+                mentionColor = "emerald";
+            } else if (total >= 140) {
+                mention = "Bien";
+                mentionColor = "emerald";
+            } else if (total >= 120) {
+                mention = "Assez Bien";
+                mentionColor = "blue";
+            } else if (total >= 100) {
+                mention = "Passable";
+                mentionColor = "teal";
+            }
+
+            return {
+                tot_lc,
+                tot_ma,
+                tot_es,
+                tot_ep,
+                total,
+                moyenne,
+                admis,
+                mention,
+                mentionColor
+            };
+        }
+
+        function getAllStudentsWithMetrics() {
+            // 1. Calculer les totaux de chaque élève
+            const list = appState.students.map(st => ({
+                ...st,
+                metrics: computeStudentMetrics(st)
+            }));
+
+            // 2. Calculer les rangs avec gestion des ex-æquo
+            const sortedTotals = [...list].map(s => s.metrics.total).sort((a, b) => b - a);
+            list.forEach(s => {
+                const rankIndex = sortedTotals.indexOf(s.metrics.total);
+                s.metrics.rank = rankIndex + 1;
+                // Vérifier s'il y a ex-æquo
+                const countSame = sortedTotals.filter(t => t === s.metrics.total).length;
+                s.metrics.isTie = countSame > 1;
+                s.metrics.rankFormatted = formatRank(s.metrics.rank, s.sex, s.metrics.isTie);
+            });
+
+            return list;
+        }
+
+        function formatRank(rank, sex, isTie) {
+            let suffix = "e";
+            if (rank === 1) {
+                suffix = (sex === 'F') ? "re" : "er";
+            }
+            return `${rank}${suffix}${isTie ? ' ex' : ''}`;
+        }
+
+        function round2(num) {
+            return Math.round((num + Number.EPSILON) * 100) / 100;
+        }
+
+        function getAutoDomainAppreciation(score, max) {
+            const ratio = score / max;
+            if (ratio >= 0.85) return "Très bien maîtrisé";
+            if (ratio >= 0.70) return "Bien maîtrisé";
+            if (ratio >= 0.50) return "Acquis (À consolider)";
+            if (ratio >= 0.35) return "En cours d'acquisition";
+            return "Non acquis — Remédiation urgente";
+        }
+
+        // =========================================================================
+        // 4. RENDU DU TABLEAU DE SAISIE & KPIs (ONGLET 1)
+        // =========================================================================
+        function recalculateAndRenderAll() {
+            renderKPIs();
+            renderTable();
+            updateStudentSelector();
+            if (!document.getElementById('tab-bulletin').classList.contains('hidden')) {
+                renderBulletins();
+            }
+            if (!document.getElementById('tab-stats').classList.contains('hidden')) {
+                renderStats();
+            }
+        }
+
+        function renderKPIs() {
+            const list = getAllStudentsWithMetrics();
+            const count = list.length;
+            const admisCount = list.filter(s => s.metrics.admis).length;
+            const taux = count > 0 ? Math.round((admisCount / count) * 100) : 0;
+            const sumMoy = list.reduce((acc, s) => acc + s.metrics.moyenne, 0);
+            const avgMoy = count > 0 ? (sumMoy / count).toFixed(2) : "0.00";
+            const maxTot = count > 0 ? Math.max(...list.map(s => s.metrics.total)) : 0;
+
+            document.getElementById('kpi-effectif').textContent = count;
+            document.getElementById('kpi-admis').textContent = `${admisCount} / ${count}`;
+            document.getElementById('kpi-taux').textContent = `${taux}%`;
+            document.getElementById('kpi-moyenne').innerHTML = `${avgMoy} <span class="text-xs font-normal text-slate-500">/ 20</span>`;
+            document.getElementById('kpi-max').innerHTML = `${maxTot} <span class="text-xs font-normal text-slate-500">/ 200</span>`;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('grades-tbody');
+            const emptyState = document.getElementById('empty-state');
+            const searchQuery = (document.getElementById('search-student').value || '').toLowerCase().trim();
+            
+            const list = getAllStudentsWithMetrics();
+            const filtered = list.filter(s => s.name.toLowerCase().includes(searchQuery));
+
+            if (list.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map((st, idx) => {
+                const m = st.metrics;
+                const badgeClass = m.admis 
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300' 
+                    : 'bg-red-100 text-red-800 border-red-300';
+                const decisionLabel = m.admis ? 'ADMIS(E)' : 'AJOURNÉ(E)';
+
+                return `
+                <tr class="hover:bg-slate-50/90 transition group">
+                    <td class="p-2 border-r border-slate-200 text-center font-medium text-slate-500 sticky left-0 bg-white group-hover:bg-slate-50 z-10">${idx + 1}</td>
+                    <td class="p-1.5 border-r border-slate-200 sticky left-10 bg-white group-hover:bg-slate-50 z-10">
+                        <input type="text" value="${escapeHtml(st.name)}" 
+                            onchange="updateStudentField('${st.id}', 'name', this.value)"
+                            class="w-full px-2 py-1 text-xs font-semibold text-slate-800 bg-transparent hover:bg-slate-100 focus:bg-white focus:ring-1 focus:ring-forest-600 rounded border border-transparent focus:border-forest-600 outline-none"
+                            placeholder="Prénom et Nom">
+                    </td>
+                    <td class="p-1.5 border-r border-slate-200 text-center">
+                        <select onchange="updateStudentField('${st.id}', 'sex', this.value)"
+                            class="px-1.5 py-1 text-xs font-medium bg-slate-50 border border-slate-200 rounded focus:outline-none focus:border-forest-600">
+                            <option value="M" ${st.sex === 'M' ? 'selected' : ''}>M</option>
+                            <option value="F" ${st.sex === 'F' ? 'selected' : ''}>F</option>
+                        </select>
+                    </td>
+
+                    <!-- LANGUE & COMMUNICATION -->
+                    ${renderGradeInput(st.id, 'lc_comp', st.lc_comp, MAX_SCORES.lc_comp, 'bg-blue-50/30')}
+                    ${renderGradeInput(st.id, 'lc_ress', st.lc_ress, MAX_SCORES.lc_ress, 'bg-blue-50/30')}
+                    ${renderGradeInput(st.id, 'lc_prod', st.lc_prod, MAX_SCORES.lc_prod, 'bg-blue-50/30')}
+                    <td id="tot-lc-${st.id}" class="p-2 text-center font-bold text-blue-900 bg-blue-50 border-r border-slate-300">${m.tot_lc}</td>
+
+                    <!-- MATHÉMATIQUES -->
+                    ${renderGradeInput(st.id, 'ma_ress', st.ma_ress, MAX_SCORES.ma_ress, 'bg-emerald-50/30')}
+                    ${renderGradeInput(st.id, 'ma_prob', st.ma_prob, MAX_SCORES.ma_prob, 'bg-emerald-50/30')}
+                    <td id="tot-ma-${st.id}" class="p-2 text-center font-bold text-emerald-900 bg-emerald-50 border-r border-slate-300">${m.tot_ma}</td>
+
+                    <!-- ESVS -->
+                    ${renderGradeInput(st.id, 'es_dm', st.es_dm, MAX_SCORES.es_dm, 'bg-amber-50/30')}
+                    ${renderGradeInput(st.id, 'es_edd', st.es_edd, MAX_SCORES.es_edd, 'bg-amber-50/30')}
+                    <td id="tot-es-${st.id}" class="p-2 text-center font-bold text-amber-900 bg-amber-50 border-r border-slate-300">${m.tot_es}</td>
+
+                    <!-- EPSA -->
+                    ${renderGradeInput(st.id, 'ep_dessin', st.ep_dessin, MAX_SCORES.ep_dessin, 'bg-purple-50/30')}
+                    ${renderGradeInput(st.id, 'ep_recit', st.ep_recit, MAX_SCORES.ep_recit, 'bg-purple-50/30')}
+                    ${renderGradeInput(st.id, 'ep_eps', st.ep_eps, MAX_SCORES.ep_eps, 'bg-purple-50/30')}
+                    <td id="tot-ep-${st.id}" class="p-2 text-center font-bold text-purple-900 bg-purple-50 border-r border-slate-300">${m.tot_ep}</td>
+
+                    <!-- RÉSULTATS -->
+                    <td id="tot-gen-${st.id}" class="p-2 text-center font-extrabold text-slate-900 bg-slate-100 border-r border-slate-200">${m.total}</td>
+                    <td id="moy-${st.id}" class="p-2 text-center font-bold text-slate-800 bg-slate-100 border-r border-slate-200">${m.moyenne.toFixed(2)}</td>
+                    <td id="rank-${st.id}" class="p-2 text-center font-semibold text-slate-700 bg-slate-100 border-r border-slate-200">${m.rankFormatted}</td>
+                    <td id="dec-${st.id}" class="p-1.5 text-center bg-slate-100 border-r border-slate-200">
+                        <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded border ${badgeClass}">${decisionLabel}</span>
+                    </td>
+
+                    <!-- ACTIONS -->
+                    <td class="p-1.5 text-center whitespace-nowrap">
+                        <button onclick="openStudentBulletin('${st.id}')" class="p-1.5 text-forest-700 hover:bg-forest-50 rounded transition" title="Voir et imprimer le bulletin">
+                            <i class="fa-solid fa-file-lines"></i>
+                        </button>
+                        <button onclick="deleteStudent('${st.id}')" class="p-1.5 text-red-500 hover:bg-red-50 rounded transition" title="Supprimer l'élève">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        function renderGradeInput(studentId, field, value, max, bgTint) {
+            const displayVal = (value === null || value === undefined) ? '' : value;
+            return `
+                <td class="p-1 border-r border-slate-200 ${bgTint}">
+                    <input type="number" step="0.25" min="0" max="${max}" value="${displayVal}"
+                        oninput="handleGradeInput(this, '${studentId}', '${field}', ${max})"
+                        onfocus="this.select()"
+                        class="w-full text-center py-1 px-0.5 text-xs font-medium text-slate-800 bg-white/80 focus:bg-white border border-slate-200 focus:border-forest-600 focus:ring-1 focus:ring-forest-600 rounded outline-none transition">
+                </td>
+            `;
+        }
+
+        // Gestion de la saisie avec validation stricte du plafond sans perdre le focus
+        function handleGradeInput(inputEl, studentId, field, max) {
+            let raw = inputEl.value;
+            const student = appState.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            if (raw === '') {
+                student[field] = 0;
+            } else {
+                let num = parseFloat(raw);
+                if (isNaN(num)) num = 0;
+                if (num < 0) {
+                    num = 0;
+                    inputEl.value = 0;
+                }
+                if (num > max) {
+                    num = max;
+                    inputEl.value = max;
+                    showToast(`Note plafonnée au barème maximum (/${max})`, 'warning');
+                }
+                student[field] = num;
+            }
+
+            saveState();
+            updateRowCellsLive();
+            renderKPIs();
+        }
+
+        // Mise à jour ciblée des cellules calculées pour conserver le curseur dans l'input actif
+        function updateRowCellsLive() {
+            const list = getAllStudentsWithMetrics();
+            list.forEach(st => {
+                const m = st.metrics;
+                const elLc = document.getElementById(`tot-lc-${st.id}`);
+                if (!elLc) return; // L'élève est filtré par la recherche
+
+                elLc.textContent = m.tot_lc;
+                document.getElementById(`tot-ma-${st.id}`).textContent = m.tot_ma;
+                document.getElementById(`tot-es-${st.id}`).textContent = m.tot_es;
+                document.getElementById(`tot-ep-${st.id}`).textContent = m.tot_ep;
+                document.getElementById(`tot-gen-${st.id}`).textContent = m.total;
+                document.getElementById(`moy-${st.id}`).textContent = m.moyenne.toFixed(2);
+                document.getElementById(`rank-${st.id}`).textContent = m.rankFormatted;
+
+                const badgeClass = m.admis 
+                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300' 
+                    : 'bg-red-100 text-red-800 border-red-300';
+                const decisionLabel = m.admis ? 'ADMIS(E)' : 'AJOURNÉ(E)';
+                document.getElementById(`dec-${st.id}`).innerHTML = 
+                    `<span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded border ${badgeClass}">${decisionLabel}</span>`;
+            });
+        }
+
+        function updateStudentField(studentId, field, value) {
+            const student = appState.students.find(s => s.id === studentId);
+            if (student) {
+                student[field] = value;
+                saveState();
+                recalculateAndRenderAll();
+            }
+        }
+
+        // =========================================================================
+        // 5. GESTION DES ÉLÈVES (AJOUT, SUPPRESSION, RÉINITIALISATION)
+        // =========================================================================
+        function addStudent() {
+            const newId = 'st_' + Date.now();
+            const newStudent = {
+                id: newId,
+                name: `Élève ${appState.students.length + 1}`,
+                sex: 'M',
+                lc_comp: 0, lc_ress: 0, lc_prod: 0,
+                ma_ress: 0, ma_prob: 0,
+                es_dm: 0, es_edd: 0,
+                ep_dessin: 0, ep_recit: 0, ep_eps: 0,
+                app_lc: '', app_ma: '', app_es: '', app_ep: '',
+                observation: ''
+            };
+            appState.students.push(newStudent);
+            appState.selectedStudentId = newId;
+            saveState();
+            recalculateAndRenderAll();
+            showToast("Nouvel élève ajouté à la liste.", "success");
+        }
+
+        function deleteStudent(studentId) {
+            const st = appState.students.find(s => s.id === studentId);
+            if (!st) return;
+            openConfirmModal(
+                "Supprimer l'élève ?",
+                `Voulez-vous vraiment retirer "${st.name}" et toutes ses notes de la classe ?`,
+                () => {
+                    appState.students = appState.students.filter(s => s.id !== studentId);
+                    if (appState.selectedStudentId === studentId) {
+                        appState.selectedStudentId = appState.students.length > 0 ? appState.students[0].id : null;
+                    }
+                    saveState();
+                    recalculateAndRenderAll();
+                    showToast("Élève supprimé.", "info");
+                }
+            );
+        }
+
+        function confirmLoadDemo() {
+            openConfirmModal(
+                "Charger les données de démonstration ?",
+                "Cela remplacera la liste actuelle par les 5 élèves d'exemple au format CFEE.",
+                () => {
+                    appState.students = JSON.parse(JSON.stringify(DEMO_STUDENTS));
+                    appState.selectedStudentId = appState.students[0].id;
+                    saveState();
+                    recalculateAndRenderAll();
+                    showToast("Données de démonstration chargées.", "success");
+                }
+            );
+        }
+
+        function confirmClearAll() {
+            openConfirmModal(
+                "Vider toute la classe ?",
+                "Toutes les notes et tous les élèves saisis seront définitivement effacés.",
+                () => {
+                    appState.students = [];
+                    appState.selectedStudentId = null;
+                    saveState();
+                    recalculateAndRenderAll();
+                    showToast("La liste de la classe a été vidée.", "info");
+                }
+            );
+        }
+
+        // =========================================================================
+        // 6. BULLETINS INDIVIDUELS & IMPRESSION OFFICIELLE (ONGLET 2)
+        // =========================================================================
+        function updateStudentSelector() {
+            const select = document.getElementById('student-selector');
+            if (appState.students.length === 0) {
+                select.innerHTML = '<option value="">Aucun élève disponible</option>';
+                return;
+            }
+            if (!appState.students.some(s => s.id === appState.selectedStudentId)) {
+                appState.selectedStudentId = appState.students[0].id;
+            }
+            select.innerHTML = appState.students.map((st, idx) => 
+                `<option value="${st.id}" ${st.id === appState.selectedStudentId ? 'selected' : ''}>${idx + 1}. ${escapeHtml(st.name)}</option>`
+            ).join('');
+        }
+
+        function selectStudentFromDropdown() {
+            appState.selectedStudentId = document.getElementById('student-selector').value;
+            appState.printModeAll = false;
+            renderBulletins();
+        }
+
+        function prevStudent() {
+            if (appState.students.length === 0) return;
+            const idx = appState.students.findIndex(s => s.id === appState.selectedStudentId);
+            const prevIdx = (idx - 1 + appState.students.length) % appState.students.length;
+            appState.selectedStudentId = appState.students[prevIdx].id;
+            appState.printModeAll = false;
+            updateStudentSelector();
+            renderBulletins();
+        }
+
+        function nextStudent() {
+            if (appState.students.length === 0) return;
+            const idx = appState.students.findIndex(s => s.id === appState.selectedStudentId);
+            const nextIdx = (idx + 1) % appState.students.length;
+            appState.selectedStudentId = appState.students[nextIdx].id;
+            appState.printModeAll = false;
+            updateStudentSelector();
+            renderBulletins();
+        }
+
+        function openStudentBulletin(studentId) {
+            appState.selectedStudentId = studentId;
+            appState.printModeAll = false;
+            switchTab('bulletin');
+        }
+
+        function printSingleBulletin() {
+            if (appState.students.length === 0) {
+                showToast("Aucun élève à imprimer.", "warning");
+                return;
+            }
+            appState.printModeAll = false;
+            renderBulletins();
+            setTimeout(() => window.print(), 150);
+        }
+
+        function printAllBulletins() {
+            if (appState.students.length === 0) {
+                showToast("Aucun élève à imprimer.", "warning");
+                return;
+            }
+            appState.printModeAll = true;
+            renderBulletins();
+            setTimeout(() => {
+                window.print();
+                // Revenir à l'affichage individuel après la boîte de dialogue d'impression
+                appState.printModeAll = false;
+                renderBulletins();
+            }, 200);
+        }
+
+        function renderBulletins() {
+            const container = document.getElementById('bulletins-render-area');
+            const list = getAllStudentsWithMetrics();
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-10 rounded-xl border border-slate-200 text-center text-slate-500">
+                        <p>Veuillez d'abord ajouter des élèves dans l'onglet 1 pour générer les bulletins.</p>
+                    </div>`;
+                return;
+            }
+
+            const targets = appState.printModeAll 
+                ? list 
+                : list.filter(s => s.id === appState.selectedStudentId);
+
+            const totalClassSize = list.length;
+            const classAvg = (list.reduce((acc, s) => acc + s.metrics.moyenne, 0) / totalClassSize).toFixed(2);
+
+            container.innerHTML = targets.map(st => generateBulletinHTML(st, totalClassSize, classAvg)).join('');
+        }
+
+        function generateBulletinHTML(st, effectif, classAvg) {
+            const m = st.metrics;
+            const cfg = appState.config;
+
+            const appLC = st.app_lc || getAutoDomainAppreciation(m.tot_lc, 60);
+            const appMA = st.app_ma || getAutoDomainAppreciation(m.tot_ma, 60);
+            const appES = st.app_es || getAutoDomainAppreciation(m.tot_es, 48);
+            const appEP = st.app_ep || getAutoDomainAppreciation(m.tot_ep, 32);
+
+            const defaultObs = m.admis
+                ? "Résultats satisfaisants. L'élève atteint le seuil d'admissibilité du CFEE. Poursuivre les efforts."
+                : "Résultats insuffisants (en deçà de 100/200). Une remédiation ciblée et un suivi régulier sont nécessaires.";
+
+            const obsText = (st.observation !== undefined && st.observation !== '') ? st.observation : defaultObs;
+
+            return `
+            <div class="bulletin-page bg-white max-w-4xl mx-auto p-6 sm:p-8 rounded-xl shadow-md border-2 border-slate-800 text-slate-900">
+                
+                <!-- EN-TÊTE INSTITUTIONNEL OFFICIEL -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-slate-800 pb-3 mb-4 gap-3">
+                    <div class="text-xs space-y-0.5">
+                        <p class="font-bold uppercase tracking-wide">République du Sénégal</p>
+                        <p class="text-[10px] italic text-slate-600">Un Peuple - Un But - Une Foi</p>
+                        <p class="font-semibold text-slate-800 pt-1">Ministère de l'Éducation Nationale</p>
+                        <p class="font-medium text-slate-700">${escapeHtml(cfg.ief)}</p>
+                        <p class="font-bold text-forest-800 uppercase">${escapeHtml(cfg.ecole)}</p>
+                    </div>
+
+                    <div class="text-left sm:text-right text-xs space-y-1">
+                        <div class="inline-block px-3 py-1 bg-slate-900 text-white font-bold uppercase tracking-wider rounded text-xs">
+                            Bulletin de Notes — CM2
+                        </div>
+                        <p class="font-semibold text-slate-800">Format Officiel Examen CFEE</p>
+                        <p class="text-slate-600">Année scolaire : <strong class="text-slate-900">${escapeHtml(cfg.annee)}</strong></p>
+                        <p class="text-slate-600">Évaluation : <strong class="text-slate-900">${escapeHtml(cfg.evaluation)}</strong></p>
+                    </div>
+                </div>
+
+                <!-- IDENTITÉ DE L'ÉLÈVE -->
+                <div class="bg-slate-50 border border-slate-300 rounded-lg p-3 mb-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                    <div class="sm:col-span-2">
+                        <span class="text-slate-500">Prénom(s) et Nom de l'élève :</span>
+                        <span class="font-bold text-sm text-slate-900 uppercase ml-1">${escapeHtml(st.name)}</span>
+                    </div>
+                    <div class="flex justify-between sm:justify-end gap-4">
+                        <span>Sexe : <strong>${st.sex === 'F' ? 'Féminin' : 'Masculin'}</strong></span>
+                        <span>Effectif : <strong>${effectif} élèves</strong></span>
+                    </div>
+                </div>
+
+                <!-- TABLEAU DES NOTES PAR DOMAINE (BARÈME 200 PTS) -->
+                <table class="w-full border-collapse border border-slate-800 text-xs mb-4">
+                    <thead>
+                        <tr class="bg-slate-800 text-white uppercase text-[11px]">
+                            <th class="border border-slate-700 p-2 text-left w-1/2">Domaines & Sous-épreuves (Curriculum CEB)</th>
+                            <th class="border border-slate-700 p-2 text-center w-20">Note</th>
+                            <th class="border border-slate-700 p-2 text-center w-20">Barème</th>
+                            <th class="border border-slate-700 p-2 text-left">Appréciations du Maître</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 1. LANGUE ET COMMUNICATION -->
+                        <tr class="bg-blue-50/70 font-bold text-blue-950">
+                            <td class="border border-slate-400 p-2">1. LANGUE ET COMMUNICATION</td>
+                            <td class="border border-slate-400 p-2 text-center text-sm">${m.tot_lc}</td>
+                            <td class="border border-slate-400 p-2 text-center">/ 60</td>
+                            <td rowspan="4" class="border border-slate-400 p-2 align-middle bg-white">
+                                <input type="text" value="${escapeHtml(appLC)}"
+                                    onchange="updateStudentField('${st.id}', 'app_lc', this.value)"
+                                    class="editable-field w-full text-xs font-medium text-slate-800 bg-slate-50/50 border border-dashed border-slate-300 rounded p-1 focus:outline-none focus:border-forest-600">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Compréhension de texte</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.lc_comp}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 10</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Contrôle des ressources (Voc., Gram., Conj., Orth.)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.lc_ress}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 30</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Production d'écrits (Compétence)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.lc_prod}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 20</td>
+                        </tr>
+
+                        <!-- 2. MATHÉMATIQUES -->
+                        <tr class="bg-emerald-50/70 font-bold text-emerald-950">
+                            <td class="border border-slate-400 p-2">2. MATHÉMATIQUES</td>
+                            <td class="border border-slate-400 p-2 text-center text-sm">${m.tot_ma}</td>
+                            <td class="border border-slate-400 p-2 text-center">/ 60</td>
+                            <td rowspan="3" class="border border-slate-400 p-2 align-middle bg-white">
+                                <input type="text" value="${escapeHtml(appMA)}"
+                                    onchange="updateStudentField('${st.id}', 'app_ma', this.value)"
+                                    class="editable-field w-full text-xs font-medium text-slate-800 bg-slate-50/50 border border-dashed border-slate-300 rounded p-1 focus:outline-none focus:border-forest-600">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Contrôle des ressources (Numérique, Géométrie, Mesure)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.ma_ress}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 40</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Résolution de problèmes (Compétence)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.ma_prob}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 20</td>
+                        </tr>
+
+                        <!-- 3. ESVS -->
+                        <tr class="bg-amber-50/70 font-bold text-amber-950">
+                            <td class="border border-slate-400 p-2">3. ÉDUCATION À LA SCIENCE ET À LA VIE SOCIALE (ESVS)</td>
+                            <td class="border border-slate-400 p-2 text-center text-sm">${m.tot_es}</td>
+                            <td class="border border-slate-400 p-2 text-center">/ 48</td>
+                            <td rowspan="3" class="border border-slate-400 p-2 align-middle bg-white">
+                                <input type="text" value="${escapeHtml(appES)}"
+                                    onchange="updateStudentField('${st.id}', 'app_es', this.value)"
+                                    class="editable-field w-full text-xs font-medium text-slate-800 bg-slate-50/50 border border-dashed border-slate-300 rounded p-1 focus:outline-none focus:border-forest-600">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Découverte du Monde (Histoire, Géographie, IST)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.es_dm}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 24</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Éducation au Développement Durable (Vivre ensemble / Milieu)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.es_edd}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 24</td>
+                        </tr>
+
+                        <!-- 4. EPSA -->
+                        <tr class="bg-purple-50/70 font-bold text-purple-950">
+                            <td class="border border-slate-400 p-2">4. ÉDUCATION PHYSIQUE, SPORTIVE ET ARTISTIQUE (EPSA)</td>
+                            <td class="border border-slate-400 p-2 text-center text-sm">${m.tot_ep}</td>
+                            <td class="border border-slate-400 p-2 text-center">/ 32</td>
+                            <td rowspan="4" class="border border-slate-400 p-2 align-middle bg-white">
+                                <input type="text" value="${escapeHtml(appEP)}"
+                                    onchange="updateStudentField('${st.id}', 'app_ep', this.value)"
+                                    class="editable-field w-full text-xs font-medium text-slate-800 bg-slate-50/50 border border-dashed border-slate-300 rounded p-1 focus:outline-none focus:border-forest-600">
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Arts plastiques / Dessin</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.ep_dessin}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 10</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Récitation / Chant</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.ep_recit}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 10</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-slate-300 py-1.5 px-3 text-slate-700">• Éducation Physique et Sportive (EPS)</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center font-medium">${st.ep_eps}</td>
+                            <td class="border border-slate-300 py-1.5 px-2 text-center text-slate-500">/ 12</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- RÉCAPITULATIF GÉNÉRAL & DÉCISION CFEE -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                    <div class="border-2 border-slate-800 rounded-lg p-2.5 text-center bg-slate-50">
+                        <p class="text-[10px] uppercase font-bold text-slate-500">Total Général</p>
+                        <p class="text-lg font-extrabold text-slate-900">${m.total} <span class="text-xs font-normal">/ 200</span></p>
+                    </div>
+                    <div class="border-2 border-slate-800 rounded-lg p-2.5 text-center bg-slate-50">
+                        <p class="text-[10px] uppercase font-bold text-slate-500">Moyenne sur 20</p>
+                        <p class="text-lg font-extrabold text-slate-900">${m.moyenne.toFixed(2)} <span class="text-xs font-normal">/ 20</span></p>
+                        <p class="text-[9px] text-slate-500">Moy. classe : ${classAvg}/20</p>
+                    </div>
+                    <div class="border-2 border-slate-800 rounded-lg p-2.5 text-center bg-slate-50">
+                        <p class="text-[10px] uppercase font-bold text-slate-500">Rang de l'élève</p>
+                        <p class="text-lg font-extrabold text-slate-900">${m.rankFormatted}</p>
+                        <p class="text-[9px] text-slate-500">sur ${effectif} élèves</p>
+                    </div>
+                    <div class="border-2 ${m.admis ? 'border-emerald-700 bg-emerald-50' : 'border-red-700 bg-red-50'} rounded-lg p-2.5 text-center">
+                        <p class="text-[10px] uppercase font-bold ${m.admis ? 'text-emerald-800' : 'text-red-800'}">Décision CFEE (Seuil 100)</p>
+                        <p class="text-base font-extrabold ${m.admis ? 'text-emerald-800' : 'text-red-800'}">${m.admis ? 'ADMIS(E)' : 'AJOURNÉ(E)'}</p>
+                        <p class="text-[10px] font-semibold text-slate-700">Mention : ${m.mention}</p>
+                    </div>
+                </div>
+
+                <!-- OBSERVATIONS GÉNÉRALES & REMÉDIATION -->
+                <div class="border border-slate-400 rounded-lg p-3 mb-5 bg-slate-50/50">
+                    <p class="text-[11px] font-bold uppercase text-slate-700 mb-1">Observations générales du Maître & Conseils de remédiation :</p>
+                    <textarea rows="2" onchange="updateStudentField('${st.id}', 'observation', this.value)"
+                        class="editable-field w-full text-xs text-slate-800 bg-white border border-dashed border-slate-300 rounded p-1.5 focus:outline-none focus:border-forest-600">${escapeHtml(obsText)}</textarea>
+                </div>
+
+                <!-- SIGNATURES -->
+                <div class="grid grid-cols-3 gap-4 pt-2 text-xs text-center">
+                    <div class="border-t border-slate-400 pt-2">
+                        <p class="font-bold text-slate-800">Le Maître / La Maîtresse</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${escapeHtml(cfg.maitre)}</p>
+                        <div class="h-12"></div>
+                    </div>
+                    <div class="border-t border-slate-400 pt-2">
+                        <p class="font-bold text-slate-800">Le Directeur / La Directrice</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">(Cachet et signature)</p>
+                        <div class="h-12"></div>
+                    </div>
+                    <div class="border-t border-slate-400 pt-2">
+                        <p class="font-bold text-slate-800">Visa des Parents / Tuteur</p>
+                        <p class="text-[10px] text-slate-400 mt-0.5">(Lu et pris connaissance)</p>
+                        <div class="h-12"></div>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        // =========================================================================
+        // 7. ANALYSE STATISTIQUE & REMÉDIATION (ONGLET 3)
+        // =========================================================================
+        function renderStats() {
+            const list = getAllStudentsWithMetrics();
+            const count = list.length;
+            const grid = document.getElementById('remediation-grid');
+            const mentionsBox = document.getElementById('mentions-breakdown');
+            const genderBox = document.getElementById('gender-breakdown');
+
+            if (count === 0) {
+                grid.innerHTML = '<p class="text-sm text-slate-500 col-span-2">Aucune donnée disponible pour l\'analyse statistique.</p>';
+                mentionsBox.innerHTML = '';
+                genderBox.innerHTML = '';
+                return;
+            }
+
+            const subTests = [
+                { key: 'lc_comp', label: 'LC : Compréhension de texte', max: 10, domain: 'Langue & Comm.' },
+                { key: 'lc_ress', label: 'LC : Contrôle des ressources', max: 30, domain: 'Langue & Comm.' },
+                { key: 'lc_prod', label: 'LC : Production d\'écrits', max: 20, domain: 'Langue & Comm.' },
+                { key: 'ma_ress', label: 'Maths : Contrôle des ressources', max: 40, domain: 'Mathématiques' },
+                { key: 'ma_prob', label: 'Maths : Résolution de problèmes', max: 20, domain: 'Mathématiques' },
+                { key: 'es_dm', label: 'ESVS : Découverte du Monde', max: 24, domain: 'ESVS' },
+                { key: 'es_edd', label: 'ESVS : Éd. Développement Durable', max: 24, domain: 'ESVS' },
+                { key: 'ep_dessin', label: 'EPSA : Arts plastiques / Dessin', max: 10, domain: 'EPSA' },
+                { key: 'ep_recit', label: 'EPSA : Récitation / Chant', max: 10, domain: 'EPSA' },
+                { key: 'ep_eps', label: 'EPSA : Éducation Physique (EPS)', max: 12, domain: 'EPSA' }
+            ];
+
+            grid.innerHTML = subTests.map(test => {
+                const half = test.max / 2;
+                const passed = list.filter(s => (parseFloat(s[test.key]) || 0) >= half).length;
+                const pct = Math.round((passed / count) * 100);
+                const avg = (list.reduce((acc, s) => acc + (parseFloat(s[test.key]) || 0), 0) / count).toFixed(1);
+
+                let barColor = 'bg-emerald-600';
+                let statusBadge = '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Maîtrisé</span>';
+                if (pct < 60) {
+                    barColor = 'bg-red-500';
+                    statusBadge = '<span class="text-[11px] font-semibold text-red-700 bg-red-50 px-2 py-0.5 rounded"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Remédiation prioritaire</span>';
+                } else if (pct < 75) {
+                    barColor = 'bg-amber-500';
+                    statusBadge = '<span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">À consolider</span>';
+                }
+
+                return `
+                <div class="p-4 rounded-lg border border-slate-200 bg-slate-50/50">
+                    <div class="flex justify-between items-start gap-2 mb-1.5">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${test.domain}</span>
+                            <h4 class="text-sm font-bold text-slate-800">${test.label} <span class="text-xs font-normal text-slate-500">(/${test.max})</span></h4>
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 my-2 overflow-hidden">
+                        <div class="${barColor} h-2.5 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-600">
+                        <span>Réussite (≥ ${half}/${test.max}) : <strong>${passed}/${count} élèves (${pct}%)</strong></span>
+                        <span>Moyenne : <strong>${avg}/${test.max}</strong></span>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Répartition par mentions
+            const mentions = [
+                { name: 'Très Bien (160 - 200)', filter: m => m.total >= 160, color: 'bg-emerald-600' },
+                { name: 'Bien (140 - 159.75)', filter: m => m.total >= 140 && m.total < 160, color: 'bg-teal-600' },
+                { name: 'Assez Bien (120 - 139.75)', filter: m => m.total >= 120 && m.total < 140, color: 'bg-blue-600' },
+                { name: 'Passable (100 - 119.75)', filter: m => m.total >= 100 && m.total < 120, color: 'bg-sky-500' },
+                { name: 'Ajourné (< 100)', filter: m => m.total < 100, color: 'bg-red-500' }
+            ];
+
+            mentionsBox.innerHTML = mentions.map(mn => {
+                const c = list.filter(s => mn.filter(s.metrics)).length;
+                const p = Math.round((c / count) * 100);
+                return `
+                <div>
+                    <div class="flex justify-between text-xs font-medium text-slate-700 mb-1">
+                        <span>${mn.name}</span>
+                        <span><strong>${c}</strong> (${p}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="${mn.color} h-2 rounded-full" style="width: ${p}%"></div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            // Comparatif Filles / Garçons
+            const girls = list.filter(s => s.sex === 'F');
+            const boys = list.filter(s => s.sex === 'M');
+
+            const calcGenderStat = (arr, label, icon, colorClass) => {
+                if (arr.length === 0) return `<p class="text-xs text-slate-500">${label} : Aucun élève inscrit.</p>`;
+                const adm = arr.filter(s => s.metrics.admis).length;
+                const rate = Math.round((adm / arr.length) * 100);
+                const avg = (arr.reduce((a, s) => a + s.metrics.moyenne, 0) / arr.length).toFixed(2);
+                return `
+                <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2 rounded-lg ${colorClass}">
+                            <i class="fa-solid ${icon}"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">${label} (${arr.length})</p>
+                            <p class="text-xs text-slate-500">Moyenne : <strong>${avg}/20</strong></p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-base font-extrabold text-slate-900">${rate}%</p>
+                        <p class="text-[11px] text-slate-500">${adm} admis sur ${arr.length}</p>
+                    </div>
+                </div>`;
+            };
+
+            genderBox.innerHTML = 
+                calcGenderStat(girls, 'Filles', 'fa-venus', 'bg-pink-100 text-pink-700') +
+                calcGenderStat(boys, 'Garçons', 'fa-mars', 'bg-blue-100 text-blue-700');
+        }
+
+        // =========================================================================
+        // 8. NAVIGATION PAR ONGLETS & EXPORT / IMPORT
+        // =========================================================================
+        function switchTab(tabName) {
+            ['saisie', 'bulletin', 'stats'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    btn.classList.remove('border-transparent', 'text-slate-500', 'font-medium');
+                    btn.classList.add('border-forest-700', 'text-forest-800', 'font-semibold');
+                } else {
+                    sec.classList.add('hidden');
+                    btn.classList.add('border-transparent', 'text-slate-500', 'font-medium');
+                    btn.classList.remove('border-forest-700', 'text-forest-800', 'font-semibold');
+                }
+            });
+
+            if (tabName === 'bulletin') {
+                updateStudentSelector();
+                renderBulletins();
+            } else if (tabName === 'stats') {
+                renderStats();
+            }
+        }
+
+        function exportCSV() {
+            const list = getAllStudentsWithMetrics();
+            if (list.length === 0) {
+                showToast("Aucune donnée à exporter.", "warning");
+                return;
+            }
+
+            const headers = [
+                "Rang", "Prenom_Nom", "Sexe",
+                "LC_Comp_10", "LC_Ress_30", "LC_Prod_20", "Total_LC_60",
+                "Maths_Ress_40", "Maths_Prob_20", "Total_Maths_60",
+                "ESVS_DM_24", "ESVS_EDD_24", "Total_ESVS_48",
+                "EPSA_Dessin_10", "EPSA_Recit_10", "EPSA_EPS_12", "Total_EPSA_32",
+                "Total_General_200", "Moyenne_20", "Decision_CFEE", "Mention"
+            ];
+
+            const rows = list.map(s => {
+                const m = s.metrics;
+                return [
+                    `"${m.rankFormatted}"`,
+                    `"${s.name.replace(/"/g, '""')}"`,
+                    s.sex,
+                    s.lc_comp, s.lc_ress, s.lc_prod, m.tot_lc,
+                    s.ma_ress, s.ma_prob, m.tot_ma,
+                    s.es_dm, s.es_edd, m.tot_es,
+                    s.ep_dessin, s.ep_recit, s.ep_eps, m.tot_ep,
+                    m.total, m.moyenne.toFixed(2),
+                    m.admis ? "ADMIS" : "AJOURNE",
+                    `"${m.mention}"`
+                ].join(';');
+            });
+
+            // Ajout du BOM UTF-8 (\uFEFF) pour une ouverture parfaite dans Excel
+            const csvContent = "\uFEFF" + headers.join(';') + "\n" + rows.join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Resultats_CFEE_CM2_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Fichier CSV (Excel) téléchargé !", "success");
+        }
+
+        function exportJSON() {
+            const dataStr = JSON.stringify({ config: appState.config, students: appState.students }, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Sauvegarde_CFEE_CM2_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Sauvegarde JSON téléchargée.", "success");
+        }
+
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed && Array.isArray(parsed.students)) {
+                        appState.config = { ...DEFAULT_CONFIG, ...(parsed.config || {}) };
+                        appState.students = parsed.students;
+                        appState.selectedStudentId = appState.students.length > 0 ? appState.students[0].id : null;
+                        saveState();
+                        populateConfigInputs();
+                        recalculateAndRenderAll();
+                        showToast("Sauvegarde restaurée avec succès !", "success");
+                    } else {
+                        showToast("Format de fichier invalide.", "error");
+                    }
+                } catch (err) {
+                    showToast("Erreur lors de la lecture du fichier JSON.", "error");
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // =========================================================================
+        // 9. UTILITAIRES UI (TOASTS, MODALE, ÉCHAPPEMENT HTML)
+        // =========================================================================
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-800 text-white border-emerald-600',
+                warning: 'bg-amber-600 text-white border-amber-500',
+                error: 'bg-red-700 text-white border-red-500',
+                info: 'bg-slate-800 text-white border-slate-600'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `px-4 py-2.5 rounded-lg shadow-lg border text-xs font-medium flex items-center gap-2.5 transition-all transform translate-y-0 opacity-100 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openConfirmModal(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const close = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            document.getElementById('confirm-cancel').onclick = close;
+            document.getElementById('confirm-ok').onclick = () => {
+                close();
+                onConfirm();
+            };
+        }
+    </script>
+</body>
+</html>
